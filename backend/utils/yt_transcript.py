@@ -1,7 +1,7 @@
 import logging
 import re
 import requests
-import yt_dlp
+from youtube_transcript_api import YouTubeTranscriptApi, TranscriptsDisabled, NoTranscriptFound
 
 logger = logging.getLogger(__name__)
 
@@ -15,75 +15,63 @@ def extract_video_id(url: str) -> str:
         raise ValueError("Invalid YouTube URL")
     return match.group(1)
 
-def get_transcript(video_url: str):
+def get_video_title(video_url: str) -> str:
     """
-    Fetches transcript using yt-dlp (Fallback due to youtube-transcript-api issues).
+    Fetches the video title using a simple HTML scrape to avoid heavy dependencies.
     """
     try:
-        logger.info(f"Fetching transcript using yt-dlp for: {video_url}")
-        
-        ydl_opts = {
-            'quiet': True,
-            'skip_download': True,
-        }
-        
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            try:
-                info = ydl.extract_info(video_url, download=False)
-            except Exception as e:
-                # If yt-dlp fails validation or network, try just generic extract
-                logger.warning(f"yt-dlp extract failed fast: {e}")
-                raise e
-
-            metadata = {
-                "title": info.get("title", "Unknown Title"),
-                "uploader": info.get("uploader", "Unknown Uploader"),
-                "video_id": info.get("id"),
-                "source": video_url
-            }
-            
-            # Find caption URL
-            caption_url = None
-            
-            # 1. Check manual English subs
-            if 'subtitles' in info and 'en' in info['subtitles']:
-                 for sub in info['subtitles']['en']:
-                     if sub['ext'] == 'json3':
-                         caption_url = sub['url']
-                         break
-            
-            # 2. Check auto-generated English subs
-            if not caption_url and 'automatic_captions' in info and 'en' in info['automatic_captions']:
-                for sub in info['automatic_captions']['en']:
-                     if sub['ext'] == 'json3':
-                         caption_url = sub['url']
-                         break
-            
-            if not caption_url:
-                 raise Exception("No English captions found for this video.")
-                 
-            logger.info("Found caption URL, downloading...")
-            res = requests.get(caption_url)
-            if res.status_code != 200:
-                raise Exception("Failed to download captions from YouTube.")
-
-            data = res.json()
-            
-            # Parse JSON3 (events -> segs -> utf8)
-            full_text = ""
-            if 'events' in data:
-                for event in data['events']:
-                    if 'segs' in event:
-                        for seg in event['segs']:
-                            if 'utf8' in seg:
-                                full_text += seg['utf8'] + " "
-            
-            return {
-                "text": full_text.strip(),
-                "metadata": metadata
-            }
-
+        response = requests.get(video_url)
+        if response.status_code == 200:
+            matches = re.findall(r'<title>(.*?)</title>', response.text)
+            if matches:
+                 # YouTube titles usually end with " - YouTube"
+                return matches[0].replace(" - YouTube", "")
+        return "Unknown Title"
     except Exception as e:
-        logger.error(f"Transcript fetch error: {e}")
-        raise Exception(f"Failed to fetch transcript: {str(e)}")
+        logger.warning(f"Failed to extract title: {e}")
+        return "Unknown Title"
+
+def get_transcript(video_url: str):
+    """
+    Fetches transcript using youtube_transcript_api directly.
+    """
+    try:
+        video_id = extract_video_id(video_url)
+        logger.info(f"Fetching transcript for video ID: {video_id}")
+
+        # Fetch transcript
+        try:
+            transcript_list = YouTubeTranscriptApi.get_transcript(video_id)
+        except (TranscriptsDisabled, NoTranscriptFound):
+            # Requirement: Return specific error message
+            raise Exception("This video doesn’t have captions enabled. Please try a video with subtitles.")
+        except Exception as e:
+            logger.error(f"YouTubeTranscriptApi error: {e}")
+            raise Exception("Failed to fetch transcript. The video might be private or unavailable.")
+
+        # Combine text
+        full_text = " ".join([item['text'] for item in transcript_list])
+        
+        # Get metadata (Best effort)
+        title = get_video_title(video_url)
+
+        metadata = {
+            "title": title,
+            "uploader": "Unknown", # youtube_transcript_api doesn't provide this
+            "video_id": video_id,
+            "source": video_url
+        }
+
+        return {
+            "text": full_text.strip(),
+            "metadata": metadata
+        }
+
+    except ValueError as ve:
+         raise Exception(f"Invalid URL: {str(ve)}")
+    except Exception as e:
+        logger.error(f"Transcript processing error: {e}")
+        # Re-raise nicely formatted exceptions
+        raise e
+
 

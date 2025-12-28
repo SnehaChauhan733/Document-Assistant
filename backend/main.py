@@ -10,10 +10,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from .utils.yt_transcript import get_transcript
-from .utils.embedding_store import create_vector_store, DB_DIR
-from .rag_query import answer_question
-from .models import VideoURL, Query
+from utils.yt_transcript import get_transcript
+from utils.embedding_store import create_vector_store, DB_DIR
+from rag_query import answer_question
+from models import VideoURL, Query
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)

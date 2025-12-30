@@ -1,0 +1,10 @@
+2025-12-29 18:47:28,339 - utils.yt_transcript - ERROR - YouTube API Error: no element found: line 1, column 0
+2025-12-29 18:47:28,341 - utils.yt_transcript - ERROR - Transcript fetch failed for https://www.youtube.com/watch?v=jNQXAC9IVRw: no element found: line 1, column 0
+2025-12-29 18:48:05,658 - utils.yt_transcript - ERROR - YouTube API Error: no element found: line 1, column 0
+2025-12-29 18:48:05,660 - utils.yt_transcript - ERROR - Transcript fetch failed for https://www.youtube.com/watch?v=jNQXAC9IVRw: no element found: line 1, column 0
+2025-12-29 18:49:53,701 - utils.yt_transcript - ERROR - YouTube API Error: no element found: line 1, column 0
+2025-12-29 18:49:53,702 - utils.yt_transcript - ERROR - Transcript fetch failed for https://www.youtube.com/watch?v=jNQXAC9IVRw: no element found: line 1, column 0
+2025-12-29 18:50:06,910 - utils.yt_transcript - ERROR - Transcript fetch failed for https://www.youtube.com/watch?v=1z5FaiX_JvA: This video doesn't have captions enabled.
+2025-12-29 18:52:14,616 - utils.yt_transcript - ERROR - Transcript fetch failed for https://www.youtube.com/watch?v=1z5FaiX_JvA: This video doesn't have captions enabled.
+2025-12-29 18:53:53,126 - utils.yt_transcript - ERROR - Transcript fetch failed for https://www.youtube.com/watch?v=1z5FaiX_JvA: No transcript found for this video. It may not have English captions.
+2025-12-29 18:54:32,964 - utils.yt_transcript - ERROR - Transcript fetch failed for https://www.youtube.com/watch?v=1z5FaiX_JvA: This video doesn't have captions enabled.

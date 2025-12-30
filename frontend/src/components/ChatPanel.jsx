@@ -3,9 +3,9 @@ import client from '../api/client';
 import { Send, Bot, User, AlignLeft, ChevronDown, ChevronRight, AlertCircle, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-function ChatPanel({ isProcessed, videoData }) {
+function ChatPanel({ isProcessed, documentData }) {
     const [messages, setMessages] = useState([
-        { role: 'bot', text: 'Hello! Process a video to start chatting.', sources: null }
+        { role: 'bot', text: 'Hello! Upload a document to start chatting.', sources: null }
     ]);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
@@ -20,10 +20,10 @@ function ChatPanel({ isProcessed, videoData }) {
 
     useEffect(() => {
         if (isProcessed) {
-            setMessages(prev => [...prev, { role: 'bot', text: `I'm ready! Ask me anything about "${videoData.video_title}".` }]);
+            setMessages(prev => [...prev, { role: 'bot', text: `I'm ready! Ask me anything about "${documentData.filename}".` }]);
             setErrorCount(0);
         }
-    }, [isProcessed, videoData]);
+    }, [isProcessed, documentData]);
 
     const handleSend = async () => {
         if (!input.trim() || loading || !isProcessed || errorCount >= 3) return;
@@ -152,7 +152,7 @@ function ChatPanel({ isProcessed, videoData }) {
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                            placeholder={isProcessed ? "Ask anything about this video..." : "Process a video to start chatting"}
+                            placeholder={isProcessed ? "Ask anything about this document..." : "Upload a document to start chatting"}
                             disabled={!isProcessed || loading}
                             style={{
                                 width: '100%',

@@ -1,163 +1,84 @@
-# YouTube RAG Assistant 🤖📺
+# Document RAG Assistant
 
-> **Ask questions from any YouTube video and get AI-powered answers instantly.**
+A fully deployable, production-ready Retrieval-Augmented Generation (RAG) system capable of answering questions from uploaded documents.
 
-![Project Status](https://img.shields.io/badge/Status-Production%20Ready-success)
-![Tech Stack](https://img.shields.io/badge/Stack-FastAPI%20|%20React%20|%20LangChain%20|%20OpenAI-blue)
+## 🚀 Overview
 
-## 📖 Introduction
+This project transforms a standard Q&A bot into a robust **Document Assistant**. Users can upload **PDF** or **TXT** files, and the system intelligently chunks, embeds, and retrieves relevant context to answer user queries with high accuracy.
 
-The **YouTube RAG (Retrieval-Augmented Generation) Assistant** is a full-stack application that allows users to chat with YouTube videos. By pasting a video URL, the system extracts the transcript, processes it into semantic chunks, and allows users to ask natural language questions. The AI responds with accurate answers anchored in the video's content, provided with specific timestamped sources.
+**Key Features:**
+- 📄 **Universal Ingestion**: Support for `.txt` and `.pdf` documents.
+- 🧠 **Smart RAG Pipeline**: Recursive character splitting and FAISS vector search.
+- 🤖 **OpenAI Integration**: Uses standard OpenAI Embeddings (`text-embedding-3-small`) and GPT-4o-mini.
+- 🎨 **Modern UI**: React-based frontend with file dropzone and chat interface.
+- ☁️ **Cloud Ready**: Designed for easy deployment on Render, Railway, or Vercel.
 
-## 🚀 Problem Statement
+## 🏗 Architecture
 
-Video content is dense and difficult to search. Finding specific information in a 2-hour lecture or a long tutorial requires tedious scrubbing and watching. Standard keyword search often fails to capture context or answer complex questions like "What was the main conclusion?" or "How does X compare to Y?".
+1. **Frontend**: React + Vite
+   - Provides an intuitive interface for file uploading.
+   - Real-time chat interface with streaming-like experience.
+2. **Backend**: FastAPI
+   - `POST /upload`: Handles file parsing (PyPDF/Text), chunking, and vector storage.
+   - `POST /ask`: Performs semantic search and generates answers using context.
+3. **Vector Database**: FAISS (Facebook AI Similarity Search)
+   - Efficient local vector storage for fast retrieval.
 
-## 💡 Solution Overview
+## 🛠 Tech Stack
 
-This project implements a **RAG Pipeline** to solve this:
-1.  **Ingestion**: Robustly extracts transcripts from YouTube videos using `yt-dlp`.
-2.  **Indexing**: splits text into context-aware chunks and generates vector embeddings using **OpenAI**.
-3.  **Storage**: Stores high-dimensional vectors in a local **FAISS** index for millisecond-latency retrieval.
-4.  **Retrieval & Generation**: When a user asks a question, the system retrieves the most relevant transcript segments and feeds them to **GPT-4o-mini** to generate a precise answer.
+- **Language**: Python 3.10+, JavaScript (Node.js)
+- **Frameworks**: FastAPI, React
+- **ML/AI**: LangChain, OpenAI, FAISS
+- **Utilities**: PyPDF, python-multipart
 
-## ✨ Key Features
-
--   **🎥 Seamless Video Processing**: Works with almost any public YouTube video.
--   **💬 Natural Language Q&A**: Ask questions in plain English.
--   **🧠 Context-Aware Answers**: Uses state-of-the-art OpenAI embeddings for specialized retrieval.
--   **🔍 Source Citation**: Every answer includes the exact transcript segments used.
--   **⚡ Real-Time UI**: Responsive React frontend with optimistic updates and error handling.
--   **🛡️ Robust Error Handling**: Gracefully handles network issues, missing transcripts, and processing failures.
-
-## 🛠️ Tech Stack
-
-### Backend
--   **Framework**: FastAPI (Python)
--   **Orchestration**: LangChain
--   **LLM & Embeddings**: OpenAI (GPT-4o / text-embedding-3-small)
--   **Vector Logic**: FAISS (Facebook AI Similarity Search)
--   **Transcript Engine**: yt-dlp (Custom Wrapper)
-
-### Frontend
--   **Framework**: React (Vite)
--   **Styling**: Modern CSS / Animation (Framer Motion)
--   **State Management**: React Hooks
--   **Icons**: Lucide React
-
-## 🏗️ System Architecture
-
-```mermaid
-graph TD
-    User[User] -->|Paste URL| Frontend[React Frontend]
-    User -->|Ask Question| Frontend
-    
-    Frontend -->|POST /process| Backend[FastAPI Backend]
-    Frontend -->|POST /ask| Backend
-    
-    subgraph "Processing Pipeline"
-        Backend -->|Fetch| Transcript[Transcript Engine]
-        Transcript -->|Text| Chunker[Recursive Splitter]
-        Chunker -->|Chunks| Embed[OpenAI Embeddings]
-        Embed -->|Vectors| VectorDB[(FAISS Index)]
-    end
-    
-    subgraph "RAG Inference"
-        Backend -->|Query| VectorDB
-        VectorDB -->|Retrieved Context| LLM[OpenAI GPT-4o]
-        LLM -->|Answer| Backend
-    end
-```
-
-## 📂 Project Structure
-
-```bash
-youtube-rag-assistant/
-├── backend/
-│   ├── main.py              # FastAPI entry point & endpoints
-│   ├── models.py            # Pydantic data models
-│   ├── rag_query.py         # RAG logic (Search + Generation)
-│   └── utils/
-│       ├── embedding_store.py # Vector DB management (Chunking/Indexing)
-│       └── yt_transcript.py   # Robust transcript extraction
-├── frontend/
-│   ├── src/
-│   │   ├── api/             # Axios client config
-│   │   ├── components/      # ChatPanel, VideoPanel
-│   │   └── App.jsx          # Main UI Layout
-│   └── vite.config.js
-├── vector_db/               # Local vector storage (Generated)
-├── .env                     # Environment variables
-└── requirements.txt         # Python dependencies
-```
-
-## ⚙️ Setup & Installation
+## 🏃‍♂️ Running Locally
 
 ### Prerequisites
--   Python 3.9+
--   Node.js 16+
--   OpenAI API Key
+- Python 3.9+ installed
+- Node.js 16+ installed
+- OpenAI API Key
 
-### 1. Clone the Repository
+### Backend Setup
 ```bash
-git clone https://github.com/yourusername/youtube-rag-assistant.git
-cd youtube-rag-assistant
-```
-
-### 2. Backend Setup
-```bash
-# Create virtual environment
+cd backend
+# Create virtual env (optional but recommended)
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+.\venv\Scripts\activate  # Windows
+# source venv/bin/activate # Mac/Linux
 
 # Install dependencies
 pip install -r requirements.txt
-```
 
-### 3. Frontend Setup
+# Run server
+uvicorn main:app --reload
+```
+The API will run at `http://localhost:8000`.
+
+### Frontend Setup
 ```bash
 cd frontend
 npm install
-```
-
-### 4. Environment Variables
-Create a `.env` file in the root directory:
-```properties
-# .env
-OPENAI_API_KEY=sk-your-openai-api-key-here
-```
-
-## 🚀 How to Run
-
-### Step 1: Start Backend Server
-```bash
-# In the root directory (with venv activated)
-uvicorn backend.main:app --reload
-```
-*Server will start at `http://127.0.0.1:8000`*
-
-### Step 2: Start Frontend UI
-```bash
-# In the /frontend directory
 npm run dev
 ```
-*UI will allow access at `http://localhost:5173`*
+The UI will run at `http://localhost:5173`.
 
-## 🔌 API Endpoints
+## 📦 Deployment
 
-| Method | Endpoint | Description | Body |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/process` | Extracts transcript & builds vector index | `{"url": "https://..."}` |
-| `POST` | `/ask` | Retrieves context & generates answer | `{"question": "..."}` |
-| `POST` | `/reset` | Clears the current vector database | `None` |
+### Backend (Render/Railway)
+1. Push this repository to GitHub.
+2. Connect to Render/Railway.
+3. Set Build Command: `pip install -r backend/requirements.txt`
+4. Set Start Command: `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
+5. Add Environment Variable: `OPENAI_API_KEY`.
 
-## 🧪 Future Improvements
+### Frontend (Vercel)
+1. Push to GitHub.
+2. Import project in Vercel.
+3. Set Root Directory to `frontend`.
+4. Add Environment Variable: `VITE_API_BASE_URL` (Set to your deployed backend URL).
 
--   **Multi-Video Support**: Maintain a library of indexed videos.
--   **Conversation Memory**: Allow follow-up questions (Chat History).
--   **Metadata Filtering**: Filter answers by timestamps or speakers.
--   **Docker Support**: Containerize the application for easy deployment.
-
----
-
-**Developed with ❤️ by [Your Name]**
+## ℹ️ Migration Note
+This project replaces the legacy "YouTube RAG" system. The switch to direct document uploads ensures:
+- **Reliability**: No dependency on third-party scraping tools (yt-dlp) or YouTube API limits.
+- **Compliance**: Fully compliant data processing without unauthorized downloading.
+- **Flexibility**: Support for private documents (PDFs, notes) beyond public videos.

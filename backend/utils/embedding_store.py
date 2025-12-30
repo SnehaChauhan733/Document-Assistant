@@ -12,24 +12,21 @@ def get_embedding_model():
         model="text-embedding-3-small"
     )
 
-def create_vector_store(transcript_data: dict):
+def create_vector_store(text: str, filename: str):
     # Clear existing DB
     if os.path.exists(DB_DIR):
         shutil.rmtree(DB_DIR)
 
-    transcript_text = transcript_data["text"]
-    metadata = transcript_data["metadata"]
-
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1000, 
-        chunk_overlap=200,
+        chunk_size=500, 
+        chunk_overlap=100,
         separators=["\n\n", "\n", ".", " "]
     )
 
-    chunks = splitter.split_text(transcript_text)
+    chunks = splitter.split_text(text)
     
     # Create metadata list for each chunk
-    metadatas = [metadata for _ in chunks]
+    metadatas = [{"source": filename} for _ in chunks]
 
     # Create FAISS vector store
     vectorstore = FAISS.from_texts(

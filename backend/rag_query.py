@@ -21,7 +21,7 @@ TOP_K = 5
 # ---------------- PROMPT ----------------
 PROMPT_TEMPLATE = """
 You are a helpful AI assistant.
-Answer the question using ONLY the context below from a YouTube video transcript.
+Answer the question using ONLY the context below from the provided document.
 
 Context:
 {context}
@@ -30,7 +30,7 @@ Question:
 {question}
 
 If the answer is not present in the context, say:
-"I don't know based on the provided video transcript."
+"I don't know based on the provided document context."
 
 Answer:
 """
@@ -75,7 +75,7 @@ def answer_question(query: str) -> Dict:
 
     if not docs:
         return {
-            "answer": "I don't know based on the provided video transcript.",
+            "answer": "I don't know based on the provided document context.",
             "matched_chunks": 0,
             "sources": []
         }

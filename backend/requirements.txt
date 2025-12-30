@@ -1,10 +1,11 @@
 fastapi
 uvicorn
 python-dotenv
-youtube-transcript-api
 langchain
 langchain-community
 langchain-openai
 faiss-cpu
 requests
+pypdf
+python-multipart
 
